@@ -23,11 +23,11 @@
     "dotfiles": {
       "flake": false,
       "locked": {
-        "lastModified": 1795528122,
-        "narHash": "sha256-ZYmHM3nbVFeC1O3XFSNzvX/Y7xU9hIHQdGzwEa1vIJ0=",
+        "lastModified": 1795609132,
+        "narHash": "sha256-QjKIkZ40t8Xs4Z3FV09lmw5yt7ctG0cFRGYyRDL/7LI=",
         "owner": "MJorink",
         "repo": "dotfiles",
-        "rev": "bdd5eb00ed4c0d92d6dc5fd0ccea7bc8eb3b4a25",
+        "rev": "380d3c649b32c9c0925ee79282cc10ad1b6b6d28",
         "type": "github"
       },
       "original": {
@@ -115,11 +115,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795528122,
-        "narHash": "sha256-f+DVAC3BFgK3j31Eiz14QrthrQnxBnVotYzVH4A/AUI=",
+        "lastModified": 1795608429,
+        "narHash": "sha256-OwgpTlcKs6CMglzWR4Q5fQJfZKZg6L2LkcUNsDV0ZAA=",
         "owner": "MJorink",
         "repo": "packages",
-        "rev": "5b462567efa262ccdad6b2bdd27f050b1959026f",
+        "rev": "2bb444a61c830f846512feb496c83bb2f2c1b965",
         "type": "github"
       },
       "original": {

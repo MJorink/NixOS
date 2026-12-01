@@ -18,6 +18,7 @@
       dev
       mmck
       discord
+      lan-mouse
       supersonic
     ];
   };

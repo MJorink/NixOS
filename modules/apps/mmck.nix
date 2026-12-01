@@ -26,9 +26,9 @@
       # The backend lives as long as the app: nothing keeps running after it closes.
       # extra: more shell to run on exit (ends with ;, no single quotes)
       backendUp = extra: ''
-        trap '${extra}echo "stopping backend..."; docker compose stop api garage postgres >/dev/null 2>&1' EXIT
+        trap '${extra}echo "stopping backend..."; docker compose stop worker api garage postgres >/dev/null 2>&1' EXIT
         trap exit HUP INT TERM
-        docker compose up -d api
+        docker compose up -d api worker
         echo "waiting for the API on :5243..."
         for _ in $(seq 120); do
           curl -s -o /dev/null http://localhost:5243 && break

@@ -93,6 +93,7 @@ in
               ".local/share/fish" # history
               ".local/state/nvim" # undo, shada
               ".cache/cliphist" # clipboard history
+              ".config/supersonic" # server login, settings
             ];
           };
         };

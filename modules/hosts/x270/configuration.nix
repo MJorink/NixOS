@@ -42,6 +42,7 @@ in
       neovim
       librewolf
       clipboard
+      supersonic
     ];
 
     networking.hostName = "x270";

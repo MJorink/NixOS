@@ -79,9 +79,11 @@ in
               ".config/niri"
               ".config/xdg-desktop-portal"
               ".config/kitty"
+              ".config/btop"
               ".config/qt6ct"
               ".config/gtk-3.0"
               ".config/gtk-4.0"
+              ".local/share/icons"
               ".config/nvim/colors"
               ".local/state/wireplumber"
 

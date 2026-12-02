@@ -54,15 +54,14 @@ in
           users.${username} = {
             commonMountOptions = [ "x-gvfs-hide" ];
             directories = [
-              # your files
               "Desktop"
               "Documents"
               "Downloads"
               "Music"
               "Pictures"
               "Videos"
-              "Projects"
-              flakeDir # this configuration (~/NixOS)
+              "repos"
+              flakeDir # this configuration
 
               # secrets
               {
@@ -87,13 +86,13 @@ in
               ".local/state/wireplumber"
 
               # programs
-              ".librewolf" # profile (also recoloured by yami)
-              ".claude" # CLAUDE_CONFIG_DIR, also holds .claude.json
+              ".config/librewolf"
+              ".claude"
               ".config/glab-cli"
-              ".local/share/fish" # history
-              ".local/state/nvim" # undo, shada
-              ".cache/cliphist" # clipboard history
-              ".config/supersonic" # server login, settings
+              ".local/share/fish"
+              ".local/state/nvim"
+              ".cache/cliphist"
+              ".config/supersonic"
             ];
           };
         };

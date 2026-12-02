@@ -41,7 +41,7 @@ while true; do
   [[ -n $pw1 && $pw1 == "$pw2" ]] && break
   echo "passwords empty or do not match, try again"
 done
-HASH="$(printf '%s' "$pw1" | "$(nixbuild pkgs.mkpasswd)/bin/mkpasswd" -m sha-512 --stdin)"
+HASH="$(printf '%s' "$pw1" | "$(nixbuild "pkgs.mkpasswd^out")/bin/mkpasswd" -m sha-512 --stdin)"
 unset pw1 pw2
 
 # --- partition, format, mount -------------------------------------------------

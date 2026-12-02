@@ -1,12 +1,11 @@
-# PipeWire with the PulseAudio API (browser). No ALSA/JACK layers.
 {
   flake.modules.nixos.audio = {
+    security.rtkit.enable = true;
     services.pulseaudio.enable = false;
     services.pipewire = {
       enable = true;
-      pulse.enable = true;
       alsa.enable = false;
-      jack.enable = false;
+      pulse.enable = true;
       wireplumber.enable = true;
     };
   };

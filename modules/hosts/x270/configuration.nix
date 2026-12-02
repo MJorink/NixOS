@@ -1,0 +1,51 @@
+{ inputs, config, ... }:
+let
+  inherit (config.flake.modules) nixos homeManager;
+  inherit (config.my) username;
+in
+{
+  flake.nixosConfigurations.x270 = inputs.nixpkgs.lib.nixosSystem {
+    modules = [ nixos.x270 ];
+  };
+
+  flake.modules.nixos.x270 = {
+    imports = with nixos; [
+      # hardware & disk
+      x270-hardware
+      x270-disko
+
+      # system
+      base
+      boot
+      users
+      preservation
+      home-manager
+
+      # desktop
+      yami
+      audio
+
+      # programs
+      fish
+      nh
+      dev
+      claude-code
+      dotnet
+      clipboard
+    ];
+
+    home-manager.users.${username}.imports = with homeManager; [
+      base
+      yami
+      fish
+      git
+      neovim
+      librewolf
+      clipboard
+    ];
+
+    networking.hostName = "x270";
+    nixpkgs.hostPlatform = "x86_64-linux";
+    system.stateVersion = "26.11";
+  };
+}

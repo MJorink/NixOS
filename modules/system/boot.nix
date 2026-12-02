@@ -1,10 +1,15 @@
-# Fast, quiet boot: systemd-boot without menu (hold Space for it). initrd is systemd (the only kind now).
 {
-  flake.modules.nixos.boot = {
-    boot.loader.systemd-boot = { enable = true; editor = false; configurationLimit = 5; };
-    boot.loader.efi.canTouchEfiVariables = true;
-    boot.loader.timeout = 0;
-    boot.consoleLogLevel = 3;
-    boot.kernelParams = [ "quiet" "loglevel=3" ];
-  };
+  flake.modules.nixos.boot =
+    { pkgs, ... }:
+    {
+      boot.loader.systemd-boot = {
+        enable = true;
+        configurationLimit = 10;
+      };
+      boot.loader.efi.canTouchEfiVariables = true;
+
+      # (preservation needs the systemd initrd, which is the only initrd nixpkgs has now.)
+
+      boot.kernelPackages = pkgs.linuxPackages_latest;
+    };
 }

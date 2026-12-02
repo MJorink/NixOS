@@ -1,49 +1,75 @@
 #!/usr/bin/env bash
-# Fresh install from the NixOS minimal ISO. Before running this: boot the ISO,
-# connect to the internet (iwctl), git clone https://github.com/MJorink/NixOS, cd NixOS.
-#   sudo ./install.sh
-# ERASES the disk set in modules/system/disk.nix (/dev/nvme0n1).
 set -euo pipefail
 
-host=thinkpad
-user=jorink
-nix=(nix --extra-experimental-features "nix-command flakes")
+HOST="${HOST:-x270}"
+DISK="${DISK:-/dev/nvme0n1}"
+export NIX_CONFIG="experimental-features = nix-command flakes"
 
-[ "$(id -u)" -eq 0 ] || exec sudo "$0" "$@"
-cd "$(dirname "$0")"
+say() { printf '\e[1;34m==>\e[0m %s\n' "$*"; }
+die() { printf '\e[1;31merror:\e[0m %s\n' "$*" >&2; exit 1; }
 
-read -rp "This ERASES /dev/nvme0n1 (see modules/system/disk.nix). Type YES to continue: " ok
-[ "$ok" = YES ] || { echo "Aborted."; exit 1; }
+[[ $EUID -eq 0 ]] || die "run as root: sudo $0"
+[[ -d /sys/firmware/efi ]] || die "not booted in UEFI mode"
+[[ -b $DISK ]] || die "$DISK not found (set DISK=/dev/...)"
 
-# User password, asked first so the rest runs unattended (disko asks the LUKS passphrase)
-while :; do
-	read -rsp "Password for $user: " pw; echo
-	read -rsp "Again: " pw2; echo
-	[ -n "$pw" ] && [ "$pw" = "$pw2" ] && break
-	echo "Empty or not the same, try again."
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+[[ -f $SRC/flake.nix ]] || die "run this script from inside the nixos-config repository"
+
+nixeval() { nix eval --raw "$SRC#nixosConfigurations.$HOST.config.$1"; }
+nixbuild() { nix build --no-link --print-out-paths "$SRC#nixosConfigurations.$HOST.$1"; }
+
+say "reading configuration for $HOST"
+# shellcheck disable=SC2016 # Nix, not shell
+USERNAME="$(nix eval --raw "$SRC#nixosConfigurations.$HOST.config.users.users" \
+  --apply 'us: builtins.head (builtins.filter (n: us.${n}.isNormalUser) (builtins.attrNames us))')"
+FLAKE_DIR="$(nixeval programs.nh.flake)"          # e.g. /home/max/NixOS
+CFG_DISK="$(nixeval disko.devices.disk.main.device)"
+[[ $CFG_DISK == "$DISK" ]] || die "disko.nix targets $CFG_DISK but DISK=$DISK; edit modules/hosts/$HOST/disko.nix"
+
+curl -fsS --max-time 10 https://cache.nixos.org >/dev/null || die "no internet connection"
+
+echo
+lsblk -o NAME,SIZE,MODEL "$DISK"
+echo
+read -rp "ALL DATA ON $DISK WILL BE ERASED. Type 'yes' to continue: " ok
+[[ $ok == yes ]] || die "aborted"
+
+# --- password for $USERNAME --------------------------------------------------
+while true; do
+  read -rsp "Password for $USERNAME: " pw1; echo
+  read -rsp "Repeat password: " pw2; echo
+  [[ -n $pw1 && $pw1 == "$pw2" ]] && break
+  echo "passwords empty or do not match, try again"
 done
-hash=$(printf '%s' "$pw" | "${nix[@]}" run nixpkgs#mkpasswd -- -m sha-512 -s)
-unset pw pw2
+HASH="$(printf '%s' "$pw1" | "$(nixbuild pkgs.mkpasswd)/bin/mkpasswd" -m sha-512 --stdin)"
+unset pw1 pw2
 
-echo "==> Partitioning, encrypting and mounting (asks for the disk passphrase)"
-"${nix[@]}" run github:nix-community/disko/latest -- \
-	--mode destroy,format,mount --yes-wipe-all-disks --flake ".#$host"
+# --- partition, format, mount -------------------------------------------------
+say "partitioning $DISK with disko"
+"$(nixbuild config.system.build.destroyFormatMount)/bin/disko-destroy-format-mount" --yes-wipe-all-disks
 
-echo "==> Persistent state"
-install -d -m 0700 /mnt/persist/passwords
-printf '%s\n' "$hash" > "/mnt/persist/passwords/$user"
-chmod 0600 "/mnt/persist/passwords/$user"
+# --- seed /persistent ---------------------------------------------------------
+say "seeding /persistent"
+P=/mnt/persistent
+install -d -m 0700 "$P/passwords"
+printf '%s\n' "$HASH" > "$P/passwords/$USERNAME"
+chmod 0600 "$P/passwords/$USERNAME"
 
-home=/mnt/persist/home/$user
-install -d "$home/repos" "$home/Downloads" "$home/Documents" "$home/.local/state" "$home/.nuget"
-install -d -m 0700 "$home/.ssh"
-cp -a . "$home/repos/NixOS"
-for repo in dotfiles packages; do
-	git clone "https://github.com/MJorink/$repo" "$home/repos/$repo"
-done
-chown -R 1000:100 "$home" # uid of $user (users.nix), group users
+install -d -m 0755 "$P/etc"
+tr -d '-' < /proc/sys/kernel/random/uuid > "$P/etc/machine-id"
 
-echo "==> Installing"
-nixos-install --flake ".#$host" --no-root-passwd --no-channel-copy
+# the configuration itself, where nh expects it
+DEST="$P$FLAKE_DIR"
+install -d "$(dirname "$DEST")"
+cp -a --no-preserve=ownership "$SRC/." "$DEST/"
 
-echo "Done. Reboot, log in on tty1 and glasswm starts."
+# --- install ------------------------------------------------------------------
+say "installing NixOS ($HOST)"
+nixos-install --flake "$DEST#$HOST" --no-root-passwd --no-channel-copy
+
+# hand the home directory (and the config repo) to the user
+USER_UID="$(nixos-enter --root /mnt -c "id -u $USERNAME")"
+USER_GID="$(nixos-enter --root /mnt -c "id -g $USERNAME")"
+chown -R "$USER_UID:$USER_GID" "$P/home/$USERNAME"
+
+say "done. Remove the USB stick and reboot."

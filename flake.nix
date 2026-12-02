@@ -1,21 +1,34 @@
 {
-  description = "NixOS for a ThinkPad X270: glasswm (macOS look), tmpfs root (impermanence), as light as possible";
+  description = "NixOS configuration for a ThinkPad X270 (dendritic pattern)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    flake-parts = { url = "github:hercules-ci/flake-parts"; inputs.nixpkgs-lib.follows = "nixpkgs"; };
-    import-tree.url = "github:vic/import-tree";
-    disko = { url = "github:nix-community/disko"; inputs.nixpkgs.follows = "nixpkgs"; };
-    impermanence = {
-      url = "github:nix-community/impermanence";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = ""; # only used by its home-manager module
+
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
     };
-    wrappers = { url = "github:lassulus/wrappers"; inputs.nixpkgs.follows = "nixpkgs"; };
-    packages = { url = "github:MJorink/packages"; inputs.nixpkgs.follows = "nixpkgs"; };
-    dotfiles = { url = "github:MJorink/dotfiles"; flake = false; };
+    import-tree.url = "github:vic/import-tree";
+
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    preservation.url = "github:nix-community/preservation";
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    yami = {
+      url = "github:Trendorin/yami";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  # Dendritic: every .nix file under modules/ is a flake-parts module (import-tree).
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 }

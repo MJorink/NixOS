@@ -42,8 +42,8 @@
     let
       workspaces = map toString (lib.range 1 9);
 
-      # Ubuntu's own wallpaper package; warty-final-ubuntu.png and ubuntu-wallpaper-d.png
-      # point at these two in 26.04.
+      # Ubuntu's own wallpaper package; warty-final-ubuntu.png is the colored 26.04
+      # default (the Resolute_Raccoon_* files are its gray light/dimmed variants).
       ubuntu-wallpapers = pkgs.stdenvNoCC.mkDerivation {
         pname = "ubuntu-wallpapers";
         version = "26.04.2";
@@ -54,8 +54,7 @@
           hash = "sha256-aSj8wQG+kt8XjcDFzwdziq83ahAmvWkwF7IOs1ZpQRo=";
         };
         installPhase = ''
-          install -Dm644 Resolute_Raccoon_Wallpaper_Light_3840x2160.png $out/share/backgrounds/ubuntu-light.png
-          install -Dm644 Resolute_Raccoon_Wallpaper_Dimmed_3840x2160.png $out/share/backgrounds/ubuntu-dark.png
+          install -Dm644 warty-final-ubuntu.png $out/share/backgrounds/ubuntu.png
         '';
       };
       wallpaper = "${ubuntu-wallpapers}/share/backgrounds";
@@ -102,13 +101,13 @@
         "org/gnome/desktop/sound".theme-name = "Yaru";
 
         "org/gnome/desktop/background" = {
-          picture-uri = "file://${wallpaper}/ubuntu-light.png";
-          picture-uri-dark = "file://${wallpaper}/ubuntu-dark.png";
+          picture-uri = "file://${wallpaper}/ubuntu.png";
+          picture-uri-dark = "file://${wallpaper}/ubuntu.png";
           picture-options = "zoom";
           primary-color = "#2c001e";
         };
         "org/gnome/desktop/screensaver" = {
-          picture-uri = "file://${wallpaper}/ubuntu-dark.png";
+          picture-uri = "file://${wallpaper}/ubuntu.png";
           primary-color = "#2c001e";
         };
 

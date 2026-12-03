@@ -5,7 +5,6 @@
       services.displayManager.gdm.enable = true;
       services.desktopManager.gnome.enable = true;
 
-      # yami used to switch this on; GNOME doesn't.
       hardware.bluetooth.enable = true;
 
       # Ubuntu ships Ptyxis as its terminal and no GNOME tour/web/mail apps.
@@ -24,7 +23,7 @@
         gnomeExtensions.appindicator
         gnomeExtensions.desktop-icons-ng-ding
         gnomeExtensions.pop-shell
-        gnomeExtensions.user-themes
+        gnome-shell-extensions
       ];
 
       fonts.packages = with pkgs; [
@@ -69,6 +68,7 @@
             "ding@rastersoft.com"
             "pop-shell@system76.com"
             "user-theme@gnome-shell-extensions.gcampax.github.com"
+            "system-monitor@gnome-shell-extensions.gcampax.github.com"
           ];
           favorite-apps = [
             "librewolf.desktop"
@@ -79,22 +79,31 @@
 
         "org/gnome/shell/extensions/user-theme".name = "Yaru-dark";
 
+        # CPU and memory usage in the top bar.
+        "org/gnome/shell/extensions/system-monitor" = {
+          show-cpu = true;
+          show-memory = true;
+          show-swap = false;
+          show-upload = false;
+          show-download = false;
+        };
+
         "org/gnome/desktop/interface" = {
           gtk-theme = "Yaru-dark";
           icon-theme = "Yaru";
           cursor-theme = "Yaru";
           accent-color = "orange";
           color-scheme = "prefer-dark";
-          font-name = "Ubuntu Sans 10";
-          document-font-name = "Sans 10";
-          monospace-font-name = "Ubuntu Sans Mono 10";
+          font-name = "Ubuntu Sans 11";
+          document-font-name = "Sans 11";
+          monospace-font-name = "Ubuntu Sans Mono 13";
           enable-hot-corners = false;
           show-battery-percentage = true;
         };
 
         "org/gnome/desktop/wm/preferences" = {
           button-layout = "appmenu:minimize,maximize,close";
-          titlebar-font = "Ubuntu Sans Bold 10";
+          titlebar-font = "Ubuntu Sans Bold 11";
           num-workspaces = builtins.length workspaces;
         };
 
@@ -140,17 +149,10 @@
           show-volumes = true;
         };
 
-        # Tiling (Pop Shell) with vim keys: Super+hjkl focus, Super+Ctrl+hjkl move.
-        # Resizing only exists in Pop's tile mode: Super+R, then Shift+hjkl
-        # (Ctrl+hjkl swaps, hjkl moves), Return to accept, Escape to cancel.
-        # Replaced Forge, which crashed GNOME Shell 51 (segfault in
-        # meta_window_update_monitor from its unmaximize on new windows).
         "org/gnome/shell/extensions/pop-shell" = {
           tile-by-default = true;
           active-hint = true;
           hint-color-rgba = "rgba(233, 84, 32, 1)"; # Yaru orange
-          # The 3px hint sits outside the window frame, so its outer radius
-          # is libadwaita's 15px window radius plus the border width.
           active-hint-border-radius = lib.hm.gvariant.mkUint32 18;
           mouse-cursor-follows-active-window = false;
 
@@ -166,7 +168,7 @@
           tile-move-right-global = [ "<Ctrl><Super>l" ];
 
           # was Super+Return, which now opens the terminal
-          tile-enter = [ "<Super>r" ];
+          tile-enter = [ ];
 
           # keep Super+S for GNOME's quick settings
           toggle-stacking-global = [ ];

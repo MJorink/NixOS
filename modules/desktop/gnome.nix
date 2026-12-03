@@ -87,15 +87,15 @@
           accent-color = "orange";
           color-scheme = "prefer-dark";
           font-name = "Ubuntu Sans 10";
-          document-font-name = "Sans 11";
-          monospace-font-name = "Ubuntu Sans Mono 13";
+          document-font-name = "Sans 10";
+          monospace-font-name = "Ubuntu Sans Mono 10";
           enable-hot-corners = false;
           show-battery-percentage = true;
         };
 
         "org/gnome/desktop/wm/preferences" = {
           button-layout = "appmenu:minimize,maximize,close";
-          titlebar-font = "Ubuntu Sans Bold 11";
+          titlebar-font = "Ubuntu Sans Bold 10";
           num-workspaces = builtins.length workspaces;
         };
 

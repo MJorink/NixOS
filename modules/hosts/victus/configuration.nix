@@ -52,6 +52,14 @@ in
         mmck
         epic-games
       ];
+
+      # The LG UltraGear is primary when docked (GNOME picks the built-in
+      # panel). Home is wiped on boot, so the monitors.xml the Settings app
+      # writes would not survive a reboot.
+      xdg.configFile."monitors.xml" = {
+        source = ./monitors.xml;
+        force = true;
+      };
     };
 
     networking.hostName = "victus";

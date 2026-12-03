@@ -115,7 +115,10 @@
           primary-color = "#2c001e";
         };
 
-        "org/gnome/desktop/peripherals/touchpad".tap-to-click = true;
+        "org/gnome/desktop/peripherals/touchpad" = {
+          tap-to-click = true;
+          natural-scroll = false;
+        };
 
         # Ubuntu Dock defaults: fixed panel on the left, full height, 48px icons.
         "org/gnome/shell/extensions/dash-to-dock" = {

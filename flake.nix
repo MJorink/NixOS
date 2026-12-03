@@ -1,5 +1,5 @@
 {
-  description = "NixOS configuration for a ThinkPad X270 (dendritic pattern)";
+  description = "NixOS configuration for a ThinkPad X270 and an HP Victus (dendritic pattern)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -22,6 +22,12 @@
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # CachyOS's prebuilt, CachyOS-signed EAC kernel (repackaged, never rebuilt)
+    nix-cachyos-kernel = {
+      url = "github:xddxdd/nix-cachyos-kernel";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
     };
 
     yami = {

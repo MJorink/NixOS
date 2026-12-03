@@ -1,6 +1,6 @@
 {
   flake.modules.nixos.boot =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
       boot.loader.systemd-boot = {
         enable = true;
@@ -10,6 +10,6 @@
 
       # (preservation needs the systemd initrd, which is the only initrd nixpkgs has now.)
 
-      boot.kernelPackages = pkgs.linuxPackages_latest;
+      boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
     };
 }

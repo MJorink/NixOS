@@ -172,6 +172,9 @@
           toggle-stacking-global = [ ];
         };
 
+        # Close terminal tabs/windows without asking about running processes.
+        "org/gnome/Ptyxis".prompt-on-close = false;
+
         # GNOME's own snapping fights the tiler.
         "org/gnome/mutter".edge-tiling = false;
 

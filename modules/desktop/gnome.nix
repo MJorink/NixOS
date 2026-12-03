@@ -41,8 +41,10 @@
     };
 
   flake.modules.homeManager.gnome =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     let
+      workspaces = map toString (lib.range 1 9);
+
       # Ubuntu's own wallpaper package; warty-final-ubuntu.png and ubuntu-wallpaper-d.png
       # point at these two in 26.04.
       ubuntu-wallpapers = pkgs.stdenvNoCC.mkDerivation {
@@ -97,6 +99,7 @@
         "org/gnome/desktop/wm/preferences" = {
           button-layout = "appmenu:minimize,maximize,close";
           titlebar-font = "Ubuntu Sans Bold 11";
+          num-workspaces = builtins.length workspaces;
         };
 
         "org/gnome/desktop/sound".theme-name = "Yaru";
@@ -127,6 +130,7 @@
           show-apps-always-in-the-edge = true;
           click-action = "focus-or-appspread";
           disable-overview-on-startup = true;
+          hot-keys = false; # its Super+N app hotkeys would shadow the workspace keys
         };
 
         # Desktop icons in the bottom-right like Ubuntu, with Home and Trash on the desktop.
@@ -171,12 +175,30 @@
 
         # Super alone no longer opens the Activities overview; Super+Space does.
         "org/gnome/mutter".overlay-key = "";
-        "org/gnome/shell/keybindings".toggle-overview = [ "<Super>space" ];
+        # GNOME's Super+N "open Nth dock app" is dropped for the workspace keys.
+        "org/gnome/shell/keybindings" = {
+          toggle-overview = [ "<Super>space" ];
+        }
+        // lib.genAttrs (map (n: "switch-to-application-${n}") workspaces) (_: [ ]);
         "org/gnome/desktop/wm/keybindings" = {
           switch-input-source = [ "XF86Keyboard" ];
           switch-input-source-backward = [ "<Shift>XF86Keyboard" ];
           minimize = [ ]; # was Super+H
-        };
+          close = [
+            "<Super>q"
+            "<Alt>F4"
+          ];
+        }
+        # Super+N goes to workspace N, Super+Shift+N takes the focused window along.
+        // lib.mergeAttrsList (
+          map (n: {
+            "switch-to-workspace-${n}" = [ "<Super>${n}" ];
+            "move-to-workspace-${n}" = [ "<Super><Shift>${n}" ];
+          }) workspaces
+        );
+
+        # Fixed workspaces so Super+N always has somewhere to go.
+        "org/gnome/mutter".dynamic-workspaces = false;
         "org/gnome/settings-daemon/plugins/media-keys" = {
           screensaver = [ "<Control><Alt>l" ]; # Lock was Super+L
           home = [ "<Super>e" ]; # file manager in ~

@@ -78,15 +78,15 @@
           ];
         };
 
-        "org/gnome/shell/extensions/user-theme".name = "Yaru";
+        "org/gnome/shell/extensions/user-theme".name = "Yaru-dark";
 
         "org/gnome/desktop/interface" = {
-          gtk-theme = "Yaru";
+          gtk-theme = "Yaru-dark";
           icon-theme = "Yaru";
           cursor-theme = "Yaru";
           accent-color = "orange";
-          color-scheme = "default";
-          font-name = "Ubuntu Sans 11";
+          color-scheme = "prefer-dark";
+          font-name = "Ubuntu Sans 10";
           document-font-name = "Sans 11";
           monospace-font-name = "Ubuntu Sans Mono 13";
           enable-hot-corners = false;
@@ -108,7 +108,7 @@
           primary-color = "#2c001e";
         };
         "org/gnome/desktop/screensaver" = {
-          picture-uri = "file://${wallpaper}/ubuntu-light.png";
+          picture-uri = "file://${wallpaper}/ubuntu-dark.png";
           primary-color = "#2c001e";
         };
 
@@ -207,6 +207,7 @@
         "org/gnome/settings-daemon/plugins/media-keys" = {
           screensaver = [ "<Control><Alt>l" ]; # Lock was Super+L
           home = [ "<Super>e" ]; # file manager in ~
+          www = [ "<Super>b" ]; # default browser (LibreWolf)
           custom-keybindings = [
             "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/terminal/"
           ];

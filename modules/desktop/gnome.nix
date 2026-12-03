@@ -1,6 +1,3 @@
-# GNOME set up to look like a stock Ubuntu 26.04 desktop: Yaru everywhere, Ubuntu Sans,
-# the Ubuntu Dock layout (dash-to-dock with Ubuntu's defaults), app indicators, desktop
-# icons, Pop Shell tiling and the Resolute Raccoon wallpaper.
 {
   flake.modules.nixos.gnome =
     { pkgs, ... }:

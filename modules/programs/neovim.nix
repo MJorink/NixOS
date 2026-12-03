@@ -29,6 +29,9 @@
           vim.o.clipboard = "unnamedplus"
           vim.o.undofile = true
 
+          -- netrw
+          vim.keymap.set("n", "<leader>pv", vim.cmd.Ex, { desc = "Netrw: open file explorer" })
+
           -- telescope
           local telescope = require("telescope")
           telescope.setup({})

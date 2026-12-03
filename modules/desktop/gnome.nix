@@ -176,7 +176,16 @@
         };
 
         # Close terminal tabs/windows without asking about running processes.
-        "org/gnome/Ptyxis".prompt-on-close = false;
+        "org/gnome/Ptyxis" = {
+          prompt-on-close = false;
+          # Always start in ~: don't reopen the last session's tabs and directories.
+          restore-session = false;
+          # Pin the profile UUID so its settings below can be declared.
+          default-profile-uuid = "faf8d8edb1f066dd34e3291c6b115b5f";
+          profile-uuids = [ "faf8d8edb1f066dd34e3291c6b115b5f" ];
+        };
+        # New tabs/windows don't inherit the current tab's directory.
+        "org/gnome/Ptyxis/Profiles/faf8d8edb1f066dd34e3291c6b115b5f".preserve-directory = "never";
 
         # GNOME's own snapping fights the tiler.
         "org/gnome/mutter".edge-tiling = false;

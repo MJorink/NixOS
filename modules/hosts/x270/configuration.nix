@@ -46,6 +46,7 @@ in
       librewolf
       clipboard
       supersonic
+      discord
       mmck
     ];
 

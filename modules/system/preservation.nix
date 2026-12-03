@@ -95,6 +95,7 @@ in
               ".local/state/nvim"
               ".cache/cliphist"
               ".config/supersonic"
+              ".config/discord"
             ];
           };
         };

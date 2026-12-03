@@ -124,6 +124,7 @@
           tap-to-click = true;
           natural-scroll = false;
         };
+        "org/gnome/desktop/peripherals/mouse".accel-profile = "flat";
 
         # Ubuntu Dock defaults: fixed panel on the left, full height, 48px icons.
         "org/gnome/shell/extensions/dash-to-dock" = {

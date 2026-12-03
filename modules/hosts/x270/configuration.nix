@@ -19,6 +19,7 @@ in
       boot
       users
       preservation
+      eduroam
       home-manager
 
       # desktop

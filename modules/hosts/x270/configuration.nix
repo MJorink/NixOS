@@ -32,6 +32,8 @@ in
       claude-code
       dotnet
       clipboard
+      docker
+      mmck
     ];
 
     home-manager.users.${username}.imports = with homeManager; [
@@ -43,6 +45,7 @@ in
       librewolf
       clipboard
       supersonic
+      mmck
     ];
 
     networking.hostName = "x270";

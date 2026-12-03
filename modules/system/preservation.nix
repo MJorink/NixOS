@@ -47,8 +47,8 @@ in
               mode = "0700";
             }
             "/var/lib/power-profiles-daemon"
-            # look and memory of the yami login screen
-            "/var/lib/yami-greet"
+            # user avatars and last chosen session for GDM
+            "/var/lib/AccountsService"
           ];
 
           users.${username} = {
@@ -73,18 +73,9 @@ in
                 mode = "0700";
               }
 
-              # yami: settings, palette, niri config it writes, recoloured app configs
-              ".config/yami"
-              ".local/state/yami"
-              ".config/niri"
-              ".config/xdg-desktop-portal"
-              ".config/kitty"
-              ".config/btop"
-              ".config/qt6ct"
-              ".config/gtk-3.0"
-              ".config/gtk-4.0"
-              ".local/share/icons"
-              ".config/nvim/colors"
+              # GNOME settings (dconf) and online accounts
+              ".config/dconf"
+              ".config/goa-1.0"
               ".local/state/wireplumber"
 
               # programs

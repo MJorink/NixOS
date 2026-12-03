@@ -1,0 +1,194 @@
+# GNOME set up to look like a stock Ubuntu 26.04 desktop: Yaru everywhere, Ubuntu Sans,
+# the Ubuntu Dock layout (dash-to-dock with Ubuntu's defaults), app indicators, desktop
+# icons, tiling assistant and the Resolute Raccoon wallpaper.
+{
+  flake.modules.nixos.gnome =
+    { pkgs, ... }:
+    {
+      services.displayManager.gdm.enable = true;
+      services.desktopManager.gnome.enable = true;
+
+      # yami used to switch this on; GNOME doesn't.
+      hardware.bluetooth.enable = true;
+
+      # Ubuntu ships Ptyxis as its terminal and no GNOME tour/web/mail apps.
+      environment.gnome.excludePackages = with pkgs; [
+        gnome-tour
+        gnome-console
+        epiphany
+        geary
+      ];
+
+      environment.systemPackages = with pkgs; [
+        ptyxis
+        gnome-tweaks
+        yaru-theme
+        gnomeExtensions.dash-to-dock
+        gnomeExtensions.appindicator
+        gnomeExtensions.desktop-icons-ng-ding
+        gnomeExtensions.forge
+        gnomeExtensions.user-themes
+      ];
+
+      fonts.packages = with pkgs; [
+        ubuntu-sans
+        ubuntu-sans-mono
+      ];
+      fonts.fontconfig.defaultFonts = {
+        sansSerif = [ "Ubuntu Sans" ];
+        monospace = [ "Ubuntu Sans Mono" ];
+      };
+    };
+
+  flake.modules.homeManager.gnome =
+    { pkgs, ... }:
+    let
+      # Ubuntu's own wallpaper package; warty-final-ubuntu.png and ubuntu-wallpaper-d.png
+      # point at these two in 26.04.
+      ubuntu-wallpapers = pkgs.stdenvNoCC.mkDerivation {
+        pname = "ubuntu-wallpapers";
+        version = "26.04.2";
+        dontConfigure = true;
+        dontBuild = true;
+        src = pkgs.fetchurl {
+          url = "https://mirrors.kernel.org/ubuntu/pool/main/u/ubuntu-wallpapers/ubuntu-wallpapers_26.04.2.orig.tar.gz";
+          hash = "sha256-aSj8wQG+kt8XjcDFzwdziq83ahAmvWkwF7IOs1ZpQRo=";
+        };
+        installPhase = ''
+          install -Dm644 Resolute_Raccoon_Wallpaper_Light_3840x2160.png $out/share/backgrounds/ubuntu-light.png
+          install -Dm644 Resolute_Raccoon_Wallpaper_Dimmed_3840x2160.png $out/share/backgrounds/ubuntu-dark.png
+        '';
+      };
+      wallpaper = "${ubuntu-wallpapers}/share/backgrounds";
+    in
+    {
+      dconf.settings = {
+        "org/gnome/shell" = {
+          disable-user-extensions = false;
+          # Forge only declares support up to GNOME 50.1.
+          disable-extension-version-validation = true;
+          enabled-extensions = [
+            "dash-to-dock@micxgx.gmail.com"
+            "appindicatorsupport@rgcjonas.gmail.com"
+            "ding@rastersoft.com"
+            "forge@jmmaranan.com"
+            "user-theme@gnome-shell-extensions.gcampax.github.com"
+          ];
+          favorite-apps = [
+            "librewolf.desktop"
+            "org.gnome.Nautilus.desktop"
+            "org.gnome.Ptyxis.desktop"
+          ];
+        };
+
+        "org/gnome/shell/extensions/user-theme".name = "Yaru";
+
+        "org/gnome/desktop/interface" = {
+          gtk-theme = "Yaru";
+          icon-theme = "Yaru";
+          cursor-theme = "Yaru";
+          accent-color = "orange";
+          color-scheme = "default";
+          font-name = "Ubuntu Sans 11";
+          document-font-name = "Sans 11";
+          monospace-font-name = "Ubuntu Sans Mono 13";
+          enable-hot-corners = false;
+          show-battery-percentage = true;
+        };
+
+        "org/gnome/desktop/wm/preferences" = {
+          button-layout = "appmenu:minimize,maximize,close";
+          titlebar-font = "Ubuntu Sans Bold 11";
+        };
+
+        "org/gnome/desktop/sound".theme-name = "Yaru";
+
+        "org/gnome/desktop/background" = {
+          picture-uri = "file://${wallpaper}/ubuntu-light.png";
+          picture-uri-dark = "file://${wallpaper}/ubuntu-dark.png";
+          picture-options = "zoom";
+          primary-color = "#2c001e";
+        };
+        "org/gnome/desktop/screensaver" = {
+          picture-uri = "file://${wallpaper}/ubuntu-light.png";
+          primary-color = "#2c001e";
+        };
+
+        "org/gnome/desktop/peripherals/touchpad".tap-to-click = true;
+
+        # Ubuntu Dock defaults: fixed panel on the left, full height, 48px icons.
+        "org/gnome/shell/extensions/dash-to-dock" = {
+          dock-position = "LEFT";
+          dock-fixed = true;
+          extend-height = true;
+          dash-max-icon-size = 48;
+          custom-theme-shrink = true;
+          show-trash = true;
+          show-mounts = true;
+          show-mounts-only-mounted = true;
+          show-apps-always-in-the-edge = true;
+          click-action = "focus-or-appspread";
+          disable-overview-on-startup = true;
+        };
+
+        # Desktop icons in the bottom-right like Ubuntu, with Home and Trash on the desktop.
+        "org/gnome/shell/extensions/ding" = {
+          start-corner = "bottom-right";
+          show-home = true;
+          show-trash = true;
+          show-volumes = true;
+        };
+
+        # Tiling (Forge) with vim keys: Super+hjkl focus, Super+Ctrl+hjkl swap,
+        # Super+Shift+hjkl resize.
+        "org/gnome/shell/extensions/forge" = {
+          tiling-mode-enabled = true;
+          focus-on-hover-enabled = false;
+        };
+        "org/gnome/shell/extensions/forge/keybindings" = {
+          window-focus-left = [ "<Super>h" ];
+          window-focus-down = [ "<Super>j" ];
+          window-focus-up = [ "<Super>k" ];
+          window-focus-right = [ "<Super>l" ];
+
+          window-swap-left = [ "<Ctrl><Super>h" ];
+          window-swap-down = [ "<Ctrl><Super>j" ];
+          window-swap-up = [ "<Ctrl><Super>k" ];
+          window-swap-right = [ "<Ctrl><Super>l" ];
+
+          # Forge's own default for Super+Shift+hjkl is "move"; that's resize here.
+          window-move-left = [ ];
+          window-move-down = [ ];
+          window-move-up = [ ];
+          window-move-right = [ ];
+
+          # h/l narrower/wider, k/j shorter/taller
+          window-resize-right-decrease = [ "<Shift><Super>h" ];
+          window-resize-right-increase = [ "<Shift><Super>l" ];
+          window-resize-bottom-decrease = [ "<Shift><Super>k" ];
+          window-resize-bottom-increase = [ "<Shift><Super>j" ];
+          window-resize-left-increase = [ ];
+          window-resize-left-decrease = [ ];
+          window-resize-top-increase = [ ];
+          window-resize-top-decrease = [ ];
+
+          # keep Super+V for GNOME's notification list
+          con-split-vertical = [ ];
+        };
+
+        # GNOME's own snapping fights the tiler.
+        "org/gnome/mutter".edge-tiling = false;
+
+        # Super alone no longer opens the Activities overview; Super+Space does.
+        "org/gnome/mutter".overlay-key = "";
+        "org/gnome/shell/keybindings".toggle-overview = [ "<Super>space" ];
+        "org/gnome/desktop/wm/keybindings" = {
+          switch-input-source = [ "XF86Keyboard" ];
+          switch-input-source-backward = [ "<Shift>XF86Keyboard" ];
+          minimize = [ ]; # was Super+H
+        };
+        # Lock was Super+L
+        "org/gnome/settings-daemon/plugins/media-keys".screensaver = [ "<Control><Alt>l" ];
+      };
+    };
+}

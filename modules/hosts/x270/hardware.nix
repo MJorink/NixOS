@@ -20,7 +20,7 @@
       # Pin VA-API to the modern iHD driver (intel-media-driver) for Kaby Lake.
       environment.sessionVariables.LIBVA_DRIVER_NAME = "iHD";
 
-      # yami brings power-profiles-daemon; keep TLP out so they don't fight.
+      # GNOME brings power-profiles-daemon; keep TLP out so they don't fight.
       services.tlp.enable = lib.mkForce false;
       services.fstrim.enable = true;
       services.thermald.enable = true;

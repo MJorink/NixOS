@@ -23,7 +23,7 @@ in
       home-manager
 
       # desktop
-      yami
+      gnome
       audio
 
       # programs
@@ -39,7 +39,7 @@ in
 
     home-manager.users.${username}.imports = with homeManager; [
       base
-      yami
+      gnome
       fish
       git
       neovim

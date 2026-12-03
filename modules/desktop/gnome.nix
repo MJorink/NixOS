@@ -1,6 +1,6 @@
 # GNOME set up to look like a stock Ubuntu 26.04 desktop: Yaru everywhere, Ubuntu Sans,
 # the Ubuntu Dock layout (dash-to-dock with Ubuntu's defaults), app indicators, desktop
-# icons, tiling assistant and the Resolute Raccoon wallpaper.
+# icons, Pop Shell tiling and the Resolute Raccoon wallpaper.
 {
   flake.modules.nixos.gnome =
     { pkgs, ... }:
@@ -26,7 +26,7 @@
         gnomeExtensions.dash-to-dock
         gnomeExtensions.appindicator
         gnomeExtensions.desktop-icons-ng-ding
-        gnomeExtensions.forge
+        gnomeExtensions.pop-shell
         gnomeExtensions.user-themes
       ];
 
@@ -65,13 +65,11 @@
       dconf.settings = {
         "org/gnome/shell" = {
           disable-user-extensions = false;
-          # Forge only declares support up to GNOME 50.1.
-          disable-extension-version-validation = true;
           enabled-extensions = [
             "dash-to-dock@micxgx.gmail.com"
             "appindicatorsupport@rgcjonas.gmail.com"
             "ding@rastersoft.com"
-            "forge@jmmaranan.com"
+            "pop-shell@system76.com"
             "user-theme@gnome-shell-extensions.gcampax.github.com"
           ];
           favorite-apps = [
@@ -139,41 +137,30 @@
           show-volumes = true;
         };
 
-        # Tiling (Forge) with vim keys: Super+hjkl focus, Super+Ctrl+hjkl swap,
-        # Super+Shift+hjkl resize.
-        "org/gnome/shell/extensions/forge" = {
-          tiling-mode-enabled = true;
-          focus-on-hover-enabled = false;
-        };
-        "org/gnome/shell/extensions/forge/keybindings" = {
-          window-focus-left = [ "<Super>h" ];
-          window-focus-down = [ "<Super>j" ];
-          window-focus-up = [ "<Super>k" ];
-          window-focus-right = [ "<Super>l" ];
+        # Tiling (Pop Shell) with vim keys: Super+hjkl focus, Super+Ctrl+hjkl move.
+        # Resizing only exists in Pop's tile mode: Super+Return, then Shift+hjkl
+        # (Ctrl+hjkl swaps, hjkl moves), Return to accept, Escape to cancel.
+        # Replaced Forge, which crashed GNOME Shell 51 (segfault in
+        # meta_window_update_monitor from its unmaximize on new windows).
+        "org/gnome/shell/extensions/pop-shell" = {
+          tile-by-default = true;
+          active-hint = true;
+          hint-color-rgba = "rgba(233, 84, 32, 1)"; # Yaru orange
+          mouse-cursor-follows-active-window = false;
 
-          window-swap-left = [ "<Ctrl><Super>h" ];
-          window-swap-down = [ "<Ctrl><Super>j" ];
-          window-swap-up = [ "<Ctrl><Super>k" ];
-          window-swap-right = [ "<Ctrl><Super>l" ];
+          # hjkl only; leave Super+arrows to GNOME.
+          focus-left = [ "<Super>h" ];
+          focus-down = [ "<Super>j" ];
+          focus-up = [ "<Super>k" ];
+          focus-right = [ "<Super>l" ];
 
-          # Forge's own default for Super+Shift+hjkl is "move"; that's resize here.
-          window-move-left = [ ];
-          window-move-down = [ ];
-          window-move-up = [ ];
-          window-move-right = [ ];
+          tile-move-left-global = [ "<Ctrl><Super>h" ];
+          tile-move-down-global = [ "<Ctrl><Super>j" ];
+          tile-move-up-global = [ "<Ctrl><Super>k" ];
+          tile-move-right-global = [ "<Ctrl><Super>l" ];
 
-          # h/l narrower/wider, k/j shorter/taller
-          window-resize-right-decrease = [ "<Shift><Super>h" ];
-          window-resize-right-increase = [ "<Shift><Super>l" ];
-          window-resize-bottom-decrease = [ "<Shift><Super>k" ];
-          window-resize-bottom-increase = [ "<Shift><Super>j" ];
-          window-resize-left-increase = [ ];
-          window-resize-left-decrease = [ ];
-          window-resize-top-increase = [ ];
-          window-resize-top-decrease = [ ];
-
-          # keep Super+V for GNOME's notification list
-          con-split-vertical = [ ];
+          # keep Super+S for GNOME's quick settings
+          toggle-stacking-global = [ ];
         };
 
         # GNOME's own snapping fights the tiler.

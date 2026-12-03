@@ -181,6 +181,11 @@
         # GNOME's Super+N "open Nth dock app" is dropped for the workspace keys.
         "org/gnome/shell/keybindings" = {
           toggle-overview = [ "<Super>space" ];
+          # The screenshot UI opens in area-selection mode.
+          show-screenshot-ui = [
+            "Print"
+            "<Shift><Super>s"
+          ];
         }
         // lib.genAttrs (map (n: "switch-to-application-${n}") workspaces) (_: [ ]);
         "org/gnome/desktop/wm/keybindings" = {

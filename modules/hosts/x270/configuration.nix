@@ -37,17 +37,26 @@ in
       mmck
     ];
 
-    home-manager.users.${username}.imports = with homeManager; [
-      base
-      gnome
-      fish
-      git
-      neovim
-      librewolf
-      supersonic
-      discord
-      mmck
-    ];
+    home-manager.users.${username} = {
+      imports = with homeManager; [
+        base
+        gnome
+        fish
+        git
+        neovim
+        librewolf
+        supersonic
+        discord
+        mmck
+      ];
+
+      # The panel at 100% (GNOME picks 125% for it). Home is wiped on boot, so
+      # the monitors.xml the Settings app writes would not survive a reboot.
+      xdg.configFile."monitors.xml" = {
+        source = ./monitors.xml;
+        force = true;
+      };
+    };
 
     networking.hostName = "x270";
     nixpkgs.hostPlatform = "x86_64-linux";

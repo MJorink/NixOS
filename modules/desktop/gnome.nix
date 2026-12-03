@@ -138,7 +138,7 @@
         };
 
         # Tiling (Pop Shell) with vim keys: Super+hjkl focus, Super+Ctrl+hjkl move.
-        # Resizing only exists in Pop's tile mode: Super+Return, then Shift+hjkl
+        # Resizing only exists in Pop's tile mode: Super+R, then Shift+hjkl
         # (Ctrl+hjkl swaps, hjkl moves), Return to accept, Escape to cancel.
         # Replaced Forge, which crashed GNOME Shell 51 (segfault in
         # meta_window_update_monitor from its unmaximize on new windows).
@@ -159,6 +159,9 @@
           tile-move-up-global = [ "<Ctrl><Super>k" ];
           tile-move-right-global = [ "<Ctrl><Super>l" ];
 
+          # was Super+Return, which now opens the terminal
+          tile-enter = [ "<Super>r" ];
+
           # keep Super+S for GNOME's quick settings
           toggle-stacking-global = [ ];
         };
@@ -174,8 +177,18 @@
           switch-input-source-backward = [ "<Shift>XF86Keyboard" ];
           minimize = [ ]; # was Super+H
         };
-        # Lock was Super+L
-        "org/gnome/settings-daemon/plugins/media-keys".screensaver = [ "<Control><Alt>l" ];
+        "org/gnome/settings-daemon/plugins/media-keys" = {
+          screensaver = [ "<Control><Alt>l" ]; # Lock was Super+L
+          home = [ "<Super>e" ]; # file manager in ~
+          custom-keybindings = [
+            "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/terminal/"
+          ];
+        };
+        "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/terminal" = {
+          name = "Terminal";
+          command = "ptyxis --new-window";
+          binding = "<Super>Return";
+        };
       };
     };
 }

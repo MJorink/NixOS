@@ -149,6 +149,9 @@
           tile-by-default = true;
           active-hint = true;
           hint-color-rgba = "rgba(233, 84, 32, 1)"; # Yaru orange
+          # The 3px hint sits outside the window frame, so its outer radius
+          # is libadwaita's 15px window radius plus the border width.
+          active-hint-border-radius = lib.hm.gvariant.mkUint32 18;
           mouse-cursor-follows-active-window = false;
 
           # hjkl only; leave Super+arrows to GNOME.

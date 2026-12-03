@@ -84,7 +84,6 @@ in
               ".config/glab-cli"
               ".local/share/fish"
               ".local/state/nvim"
-              ".cache/cliphist"
               ".config/supersonic"
               ".config/discord"
             ];

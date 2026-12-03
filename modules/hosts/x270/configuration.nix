@@ -44,7 +44,6 @@ in
       git
       neovim
       librewolf
-      clipboard
       supersonic
       discord
       mmck

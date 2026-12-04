@@ -27,6 +27,24 @@ in
           includeCmake = false;
         }).androidsdk;
 
+      # The project sets UseMaui, so every target framework, including the plain net10.0
+      # Linux desktop one, needs a MAUI workload; maui-android covers both launchers.
+      # It lands user-local in ~/.dotnet because the SDK in the store is read-only.
+      workload = ''
+        export DOTNET_ROOT=${pkgs.dotnet-sdk_10}/share/dotnet
+        # / (and so /tmp and ~/.local/share) is a small tmpfs; the workload packs are
+        # several GB, so keep downloads and temp files on the persisted disk instead.
+        export NUGET_HTTP_CACHE_PATH="$HOME/.nuget/http-cache"
+        export TMPDIR="$HOME/.dotnet/tmp"
+        rm -rf "$TMPDIR"
+        mkdir -p "$TMPDIR"
+
+        if ! dotnet workload list 2>/dev/null | grep '^maui-android' >/dev/null; then
+          echo "Installing the maui-android workload (one time)…"
+          dotnet workload install maui-android
+        fi
+      '';
+
       # Backend lifecycle shared by both launchers: up now, down on any exit
       # (app closed, build failed, Ctrl-C or terminal window closed).
       backend = ''
@@ -56,8 +74,12 @@ in
 
       desktop = pkgs.writeShellApplication {
         name = "mmck-desktop";
-        runtimeInputs = [ pkgs.docker ];
+        runtimeInputs = [
+          pkgs.docker
+          pkgs.dotnet-sdk_10
+        ];
         text = ''
+          ${workload}
           ${backend}
           # shell.nix provides the GTK/X11/GStreamer libraries OpenMaui loads at runtime;
           # `dotnet run` only rebuilds when something changed.
@@ -72,15 +94,10 @@ in
           pkgs.dotnet-sdk_10
         ];
         text = ''
-          export DOTNET_ROOT=${pkgs.dotnet-sdk_10}/share/dotnet
+          ${workload}
           export ANDROID_HOME=${androidSdk}/libexec/android-sdk
           export JAVA_HOME=${pkgs.jdk17.home}
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-
-          if ! dotnet workload list 2>/dev/null | grep '^maui-android' >/dev/null; then
-            echo "Installing the maui-android workload (one time)…"
-            dotnet workload install maui-android
-          fi
 
           if [[ "$(adb get-state 2>/dev/null)" != device ]]; then
             echo "Connect your phone over USB with USB debugging on (and allow this computer)…"

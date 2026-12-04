@@ -30,6 +30,13 @@
       inputs.flake-parts.follows = "flake-parts";
     };
 
+    # AI coding agents and apps (Claude Desktop), updated daily
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     yami = {
       url = "github:Trendorin/yami";
       inputs.nixpkgs.follows = "nixpkgs";

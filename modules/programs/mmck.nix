@@ -42,6 +42,10 @@ in
         if ! dotnet workload list 2>/dev/null | grep '^maui-android' >/dev/null; then
           echo "Installing the maui-android workload (one time)…"
           dotnet workload install maui-android
+        elif [[ ! -d $HOME/.dotnet/packs/Microsoft.Maui.Sdk ]]; then
+          # An install can be recorded while its packs are missing (NETSDK1147 at build).
+          echo "Repairing the maui-android workload…"
+          dotnet workload repair
         fi
       '';
 
@@ -67,6 +71,16 @@ in
         trap 'exit 129' HUP
         trap 'exit 130' INT
         trap 'exit 143' TERM
+
+        # Compose mounts volumes over the projects' bin/obj; any that don't exist yet the
+        # (root) Docker daemon creates root-owned, and the host build can't write there.
+        # Create them as us first, replacing empty root-owned ones left by earlier runs.
+        for proj in */*.csproj; do
+          for out in "$(dirname "$proj")"/{bin,obj}; do
+            if [[ -d $out && ! -w $out ]]; then rmdir "$out"; fi
+            mkdir -p "$out"
+          done
+        done
 
         echo "Starting backend…"
         docker compose up -d

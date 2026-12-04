@@ -3,6 +3,8 @@
 # EAC only accepts a boot chain that carries CachyOS's signature alone, so nothing
 # here is rebuilt or re-signed: the kernel, its modules (NVIDIA included) and
 # systemd-boot are CachyOS's own binaries, repackaged by xddxdd/nix-cachyos-kernel.
+# Upstream re-pins daily to the newest kernel whose signed NVIDIA module matches a
+# driver in nixpkgs, fetched from archive.cachyos.org: `nix flake update` gets it.
 # The firmware needs Secure Boot on with the "CachyOS EAC CA" in its db, TPM 2.0
 # and VT-d (IOMMU). Run `sudo cachyos-eac-check` to see whether the boot qualifies.
 #
@@ -27,29 +29,10 @@
         openssl x509 -inform der -in ${eac.cachyos-eac-signing-key}/cachyos-eac-ca.der -out $out
       '';
 
-      # The userspace driver has to be the exact version CachyOS built its signed
-      # nvidia-open module for (pacman -Qi linux-cachyos-eac-nvidia-open on CachyOS).
-      # Bump it together with the kernel.
-      nvidiaVersion = "620.85.02";
-      nvidia =
-        ((pkgs.linuxPackagesFor eac.linux-cachyos-eac).nvidiaPackages.mkDriver {
-          version = nvidiaVersion;
-          sha256_64bit = "sha256-fk2KHmkMo9S5vVZQ0ZRQuGTvlw600Kizp038uEOV5TQ=";
-          # Never fetched: `open` is replaced by CachyOS's signed module below. Setting
-          # it makes the derivation extract the GSP firmware the open module needs.
-          openSha256 = lib.fakeHash;
-          useSettings = false;
-          usePersistenced = false;
-        }).overrideAttrs
-          (old: {
-            passthru = old.passthru // {
-              # (upstream labels it with nixpkgs' 580 version; the files are CachyOS's)
-              open = eac.linuxPackages-cachyos-eac.nvidiaPackages.legacy_580.open.overrideAttrs {
-                version = nvidiaVersion;
-                __intentionallyOverridingVersion = true;
-              };
-            };
-          });
+      # nixpkgs' NVIDIA userspace with CachyOS's signed nvidia-open module as `open`.
+      # Upstream only pins a kernel whose signed module matches a driver version
+      # nixpkgs ships, so nothing here needs bumping.
+      nvidia = eac.linuxPackages-cachyos-eac.nvidiaPackages.stable;
 
       check = pkgs.writeShellApplication {
         name = "cachyos-eac-check";

@@ -25,6 +25,10 @@ in
           __NV_PRIME_RENDER_OFFLOAD_PROVIDER = "NVIDIA-G0";
           __GLX_VENDOR_LIBRARY_NAME = "nvidia";
           __VK_LAYER_NV_optimus = "NVIDIA_only";
+          # Fortnite's DX12 pipelines (vkd3d-proton) overflow the driver's default
+          # 1 GB shader cache, which then evicts and recompiles mid-match.
+          __GL_SHADER_DISK_CACHE_SIZE = "12000000000";
+          __GL_SHADER_DISK_CACHE_SKIP_CLEANUP = "1";
         };
       };
     in
@@ -33,6 +37,13 @@ in
 
       # 32-bit Vulkan/GL for Proton
       hardware.graphics.enable32Bit = true;
+
+      # GE-Proton uses the kernel's NT sync primitives when /dev/ntsync exists,
+      # instead of emulating them with fsync/esync: less CPU-side stutter.
+      boot.kernelModules = [ "ntsync" ];
+      services.udev.extraRules = ''
+        KERNEL=="ntsync", MODE="0666"
+      '';
 
       # The launcher installs Epic's EAC service (a plain glibc binary) into
       # /usr/local/bin through pkexec, then starts it with systemctl. NixOS doesn't
@@ -82,6 +93,9 @@ in
           ".local/share/com.epicgames.eglv2"
           # game installs (Fortnite alone is ~40 GB)
           "Games"
+          # NVIDIA's shader cache: on the tmpfs home it is lost every boot (so every
+          # first match recompiles everything) and it eats RAM besides.
+          ".cache/nvidia"
         ];
       };
     };

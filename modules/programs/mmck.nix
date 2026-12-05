@@ -147,7 +147,8 @@ in
         '';
       };
 
-      terminal = title: script: "${pkgs.kitty}/bin/kitty --title \"${title}\" ${script}";
+      # Ptyxis is the desktop's terminal (modules/desktop/gnome.nix).
+      terminal = title: script: "${pkgs.ptyxis}/bin/ptyxis --new-window --title \"${title}\" -- ${script}";
     in
     {
       home.packages = [

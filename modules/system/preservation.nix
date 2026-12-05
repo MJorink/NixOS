@@ -86,6 +86,7 @@ in
               ".local/state/nvim"
               ".config/supersonic"
               ".config/discord"
+              ".config/Claude" # Claude Desktop login, settings and MCP config
             ];
           };
         };

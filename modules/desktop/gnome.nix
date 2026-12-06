@@ -7,7 +7,7 @@
 
       hardware.bluetooth.enable = true;
 
-      # Ubuntu ships Ptyxis as its terminal and no GNOME tour/web/mail apps.
+      # No GNOME tour/web/mail apps, and foot (home-manager below) instead of Console.
       environment.gnome.excludePackages = with pkgs; [
         gnome-tour
         gnome-console
@@ -15,8 +15,13 @@
         geary
       ];
 
+      # Nautilus' "Open in Terminal" and other xdg-terminal-exec users get foot.
+      xdg.terminal-exec = {
+        enable = true;
+        settings.GNOME = [ "foot.desktop" ];
+      };
+
       environment.systemPackages = with pkgs; [
-        ptyxis
         gnome-tweaks
         yaru-theme
         gnomeExtensions.dash-to-dock
@@ -57,8 +62,103 @@
         '';
       };
       wallpaper = "${ubuntu-wallpapers}/share/backgrounds";
+
+      # A new window always starts in ~, like Ptyxis with preserve-directory=never
+      # (foot's own spawn-terminal follows the shell's cwd).
+      newTerminal = pkgs.writeShellScript "foot-new-window" ''
+        cat >/dev/null
+        cd ~
+        exec ${pkgs.util-linux}/bin/setsid -f ${pkgs.foot}/bin/foot >/dev/null 2>&1
+      '';
     in
     {
+      # foot, dressed as the Ptyxis it replaced: Ptyxis' default "GNOME" palette
+      # (dark variant), its padding, and an Adwaita-dark header bar.
+      programs.foot = {
+        enable = true;
+        settings = {
+          main = {
+            font = "Ubuntu Sans Mono:size=13"; # GNOME's monospace font
+            pad = "6x7x6x3"; # right x top x left x bottom, as Ptyxis pads VTE
+          };
+          scrollback.lines = 10000;
+          cursor = {
+            style = "block";
+            blink = "yes";
+            blink-rate = 600; # half of GNOME's 1200 ms cursor-blink-time
+          };
+          bell = {
+            system = "yes";
+            visual = "yes";
+          };
+          colors-dark = {
+            foreground = "ffffff";
+            background = "1c1c1f";
+            cursor = "1c1c1f ffffff";
+            regular0 = "241f31";
+            regular1 = "c01c28";
+            regular2 = "2ec27e";
+            regular3 = "f5c211";
+            regular4 = "1e78e4";
+            regular5 = "9841bb";
+            regular6 = "0ab9dc";
+            regular7 = "c0bfbc";
+            bright0 = "5e5c64";
+            bright1 = "ed333b";
+            bright2 = "57e389";
+            bright3 = "f8e45c";
+            bright4 = "51a1ff";
+            bright5 = "c061cb";
+            bright6 = "4fd2fd";
+            bright7 = "f6f5f4";
+          };
+          # Mutter has no server-side decorations, so foot draws its own titlebar.
+          csd = {
+            size = 46;
+            font = "Ubuntu Sans:weight=bold";
+            color = "ff2e2e32";
+            button-width = 40;
+            button-color = "ffffffff";
+            button-minimize-color = "ff2e2e32";
+            button-maximize-color = "ff2e2e32";
+            button-close-color = "ff2e2e32";
+          };
+          key-bindings.spawn-terminal = "none";
+          # Ctrl+Shift+N (new window) and Ctrl+Shift+T (new tab in Ptyxis) open a window in ~.
+          key-bindings.pipe-visible = "[${newTerminal}] Control+Shift+n Control+Shift+t";
+        };
+      };
+
+      # Show foot as "Terminal" with Ptyxis' Yaru icon, and hide its client/server entries.
+      xdg.desktopEntries = {
+        foot = {
+          name = "Terminal";
+          genericName = "Terminal";
+          comment = "Use the command line";
+          exec = "foot";
+          icon = "org.gnome.Ptyxis";
+          terminal = false;
+          categories = [
+            "System"
+            "TerminalEmulator"
+          ];
+          settings = {
+            Keywords = "shell;prompt;command;commandline;cmd;";
+            StartupWMClass = "foot";
+          };
+        };
+        footclient = {
+          name = "Foot Client";
+          exec = "footclient";
+          noDisplay = true;
+        };
+        foot-server = {
+          name = "Foot Server";
+          exec = "foot --server";
+          noDisplay = true;
+        };
+      };
+
       dconf.settings = {
         "org/gnome/shell" = {
           disable-user-extensions = false;
@@ -73,7 +173,7 @@
           favorite-apps = [
             "librewolf.desktop"
             "org.gnome.Nautilus.desktop"
-            "org.gnome.Ptyxis.desktop"
+            "foot.desktop"
           ];
         };
 
@@ -175,18 +275,6 @@
           toggle-stacking-global = [ ];
         };
 
-        # Close terminal tabs/windows without asking about running processes.
-        "org/gnome/Ptyxis" = {
-          prompt-on-close = false;
-          # Always start in ~: don't reopen the last session's tabs and directories.
-          restore-session = false;
-          # Pin the profile UUID so its settings below can be declared.
-          default-profile-uuid = "faf8d8edb1f066dd34e3291c6b115b5f";
-          profile-uuids = [ "faf8d8edb1f066dd34e3291c6b115b5f" ];
-        };
-        # New tabs/windows don't inherit the current tab's directory.
-        "org/gnome/Ptyxis/Profiles/faf8d8edb1f066dd34e3291c6b115b5f".preserve-directory = "never";
-
         # GNOME's own snapping fights the tiler.
         "org/gnome/mutter".edge-tiling = false;
 
@@ -231,7 +319,7 @@
         };
         "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/terminal" = {
           name = "Terminal";
-          command = "ptyxis --new-window";
+          command = "foot";
           binding = "<Super>Return";
         };
       };

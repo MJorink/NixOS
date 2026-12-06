@@ -147,8 +147,8 @@ in
         '';
       };
 
-      # Ptyxis is the desktop's terminal (modules/desktop/gnome.nix).
-      terminal = title: script: "${pkgs.ptyxis}/bin/ptyxis --new-window --title \"${title}\" -- ${script}";
+      # foot is the desktop's terminal (modules/desktop/gnome.nix).
+      terminal = title: script: "${pkgs.foot}/bin/foot --title \"${title}\" ${script}";
     in
     {
       home.packages = [

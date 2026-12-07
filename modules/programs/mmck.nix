@@ -1,18 +1,32 @@
 # Launchers for the My Media Content Kingdom school project in ~/repos.
-# Each one starts the Docker backend, builds (incrementally) and runs the MAUI app,
-# and stops the backend again when the app is closed.
+# The dev ones start the Docker backend, build (incrementally) and run the MAUI app,
+# and stop the backend again when the app is closed. The production ones build with
+# -c Release (AppEnvironment Production) and run against the hosted API, no backend.
 { config, ... }:
 let
   inherit (config.my) username;
 in
 {
-  flake.modules.nixos.mmck = {
-    preservation.preserveAt."/persistent".users.${username}.directories = [
-      ".dotnet" # user-local workloads (maui-android); the SDK in the store is read-only
-      ".nuget" # package cache, so builds don't redownload everything every boot
-      ".android" # adb key, so the phone doesn't ask to authorize this laptop every boot
-    ];
-  };
+  flake.modules.nixos.mmck =
+    { pkgs, ... }:
+    {
+      # The Android workload packs in ~/.dotnet ship generic-Linux binaries (aapt2, and for
+      # Release builds the AOT compiler mono-aot-cross and the binutils it links with).
+      # They bring their own LLVM/libc++ and only need these from the system.
+      programs.nix-ld = {
+        enable = true;
+        libraries = with pkgs; [
+          stdenv.cc.cc.lib
+          zlib
+        ];
+      };
+
+      preservation.preserveAt."/persistent".users.${username}.directories = [
+        ".dotnet" # user-local workloads (maui-android); the SDK in the store is read-only
+        ".nuget" # package cache, so builds don't redownload everything every boot
+        ".android" # adb key, so the phone doesn't ask to authorize this laptop every boot
+      ];
+    };
 
   flake.modules.homeManager.mmck =
     { config, pkgs, ... }:
@@ -47,6 +61,17 @@ in
           echo "Repairing the maui-android workload…"
           dotnet workload repair
         fi
+
+        # The binutils wrappers the Release AOT step runs (aarch64-linux-android-as, …) are
+        # scripts with a #!/bin/bash shebang, which NixOS doesn't have. Point them at a real
+        # bash; done every run since a workload update or repair brings fresh copies (and an
+        # earlier run's bash may have been garbage-collected since).
+        for f in "$HOME"/.dotnet/packs/Microsoft.Android.Sdk.Linux/*/tools/Linux/binutils/bin/*; do
+          shebang=$(head -c 128 "$f" | tr -d '\0' | head -n 1)
+          if [[ $shebang =~ ^\#!/[^\ ]*bin/bash && $shebang != "#!${pkgs.bash}/bin/bash"* ]]; then
+            sed -i -E '1s|^#!/[^ ]*bin/bash|#!${pkgs.bash}/bin/bash|' "$f"
+          fi
+        done
       '';
 
       # Backend lifecycle shared by both launchers: up now, down on any exit
@@ -86,6 +111,42 @@ in
         docker compose up -d
       '';
 
+      androidEnv = ''
+        export ANDROID_HOME=${androidSdk}/libexec/android-sdk
+        export JAVA_HOME=${pkgs.jdk17.home}
+        export PATH="$ANDROID_HOME/platform-tools:$PATH"
+
+        if [[ "$(adb get-state 2>/dev/null)" != device ]]; then
+          echo "Connect your phone over USB with USB debugging on (and allow this computer)…"
+          adb wait-for-usb-device
+        fi
+      '';
+
+      androidSdkArgs = ''-p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME" -p:AndroidSdkBuildToolsVersion=36.0.0'';
+
+      # Production builds need no backend: appsettings.Production.json points at the
+      # hosted API. A local Release build rewrites the MAUI packages.lock.json with only
+      # the targets known here (see docs/deployment.md), so put it back if it was clean.
+      production = ''
+        cd ${repo}
+        lockfile=MyMediaContentKingdom.Maui/packages.lock.json
+        lockfile_clean=false
+        if git diff --quiet -- "$lockfile"; then lockfile_clean=true; fi
+
+        cleanup() {
+          status=$?
+          set +e
+          if $lockfile_clean; then git checkout -- "$lockfile"; fi
+          if (( status != 0 && status < 128 )); then
+            read -r -p "Failed (exit $status). Press Enter to close…"
+          fi
+        }
+        trap cleanup EXIT
+        trap 'exit 129' HUP
+        trap 'exit 130' INT
+        trap 'exit 143' TERM
+      '';
+
       desktop = pkgs.writeShellApplication {
         name = "mmck-desktop";
         runtimeInputs = [
@@ -109,15 +170,7 @@ in
         ];
         text = ''
           ${workload}
-          export ANDROID_HOME=${androidSdk}/libexec/android-sdk
-          export JAVA_HOME=${pkgs.jdk17.home}
-          export PATH="$ANDROID_HOME/platform-tools:$PATH"
-
-          if [[ "$(adb get-state 2>/dev/null)" != device ]]; then
-            echo "Connect your phone over USB with USB debugging on (and allow this computer)…"
-            adb wait-for-usb-device
-          fi
-
+          ${androidEnv}
           ${backend}
 
           # Over USB the phone reaches the API and the S3 storage via adb reverse on localhost.
@@ -131,10 +184,7 @@ in
           fi
 
           # Builds if needed, installs and launches the app on the phone.
-          dotnet build MyMediaContentKingdom.Maui -f net10.0-android -t:Run \
-            -p:AndroidSdkDirectory="$ANDROID_HOME" \
-            -p:JavaSdkDirectory="$JAVA_HOME" \
-            -p:AndroidSdkBuildToolsVersion=36.0.0
+          dotnet build MyMediaContentKingdom.Maui -f net10.0-android -t:Run ${androidSdkArgs}
 
           for _ in $(seq 30); do
             adb shell pidof ${appId} >/dev/null 2>&1 && break
@@ -147,6 +197,41 @@ in
         '';
       };
 
+      desktopProduction = pkgs.writeShellApplication {
+        name = "mmck-desktop-production";
+        runtimeInputs = [
+          pkgs.dotnet-sdk_10
+          pkgs.git
+        ];
+        text = ''
+          ${workload}
+          ${production}
+          nix-shell --run 'dotnet run --project MyMediaContentKingdom.Maui -f net10.0 -c Release'
+        '';
+      };
+
+      androidProduction = pkgs.writeShellApplication {
+        name = "mmck-android-production";
+        runtimeInputs = [
+          pkgs.dotnet-sdk_10
+          pkgs.git
+        ];
+        text = ''
+          ${workload}
+          ${androidEnv}
+          ${production}
+
+          # An APK instead of the Release default (an AAB), so it can also be sideloaded.
+          # Same debug signing key as the dev build, so it installs over that one.
+          dotnet build MyMediaContentKingdom.Maui -f net10.0-android -c Release -t:Run \
+            -p:AndroidPackageFormat=apk ${androidSdkArgs}
+
+          echo "Installed and started on the phone. APK:"
+          ls MyMediaContentKingdom.Maui/bin/Release/net10.0-android/*-Signed.apk
+          read -r -p "Press Enter to close…"
+        '';
+      };
+
       # foot is the desktop's terminal (modules/desktop/gnome.nix).
       terminal = title: script: "${pkgs.foot}/bin/foot --title \"${title}\" ${script}";
     in
@@ -154,6 +239,8 @@ in
       home.packages = [
         desktop
         android
+        desktopProduction
+        androidProduction
       ];
 
       xdg.desktopEntries = {
@@ -168,6 +255,20 @@ in
           name = "MMCK (Android)";
           comment = "Start the backend and run My Media Content Kingdom on the USB-connected phone";
           exec = terminal "MMCK (Android)" "${android}/bin/mmck-android";
+          icon = "phone";
+          categories = [ "Development" ];
+        };
+        mmck-desktop-production = {
+          name = "MMCK (desktop, production)";
+          comment = "Build My Media Content Kingdom in Release and run it on this laptop against the production API";
+          exec = terminal "MMCK (desktop, production)" "${desktopProduction}/bin/mmck-desktop-production";
+          icon = "video-display";
+          categories = [ "Development" ];
+        };
+        mmck-android-production = {
+          name = "MMCK (Android, production)";
+          comment = "Build My Media Content Kingdom in Release and install it on the USB-connected phone, against the production API";
+          exec = terminal "MMCK (Android, production)" "${androidProduction}/bin/mmck-android-production";
           icon = "phone";
           categories = [ "Development" ];
         };

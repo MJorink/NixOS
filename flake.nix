@@ -1,5 +1,5 @@
 {
-  description = "NixOS configuration for a ThinkPad X270 and an HP Victus (dendritic pattern)";
+  description = "Dendritic NixOS configuration";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -28,18 +28,6 @@
       url = "github:xddxdd/nix-cachyos-kernel";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
-    };
-
-    # AI coding agents and apps (Claude Desktop), updated daily
-    llm-agents = {
-      url = "github:numtide/llm-agents.nix";
-      inputs.flake-parts.follows = "flake-parts";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    yami = {
-      url = "github:Trendorin/yami";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 

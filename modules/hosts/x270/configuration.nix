@@ -31,7 +31,6 @@ in
       nh
       dev
       claude-code
-      claude-desktop
       dotnet
       clipboard
       docker

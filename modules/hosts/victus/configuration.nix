@@ -20,7 +20,6 @@ in
       cachyos-eac
       users
       preservation
-      eduroam
       home-manager
 
       # desktop
@@ -32,7 +31,6 @@ in
       nh
       dev
       claude-code
-      claude-desktop
       dotnet
       clipboard
       docker

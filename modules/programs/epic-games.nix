@@ -29,6 +29,9 @@ in
           # 1 GB shader cache, which then evicts and recompiles mid-match.
           __GL_SHADER_DISK_CACHE_SIZE = "12000000000";
           __GL_SHADER_DISK_CACHE_SKIP_CLEANUP = "1";
+          # NVIDIA's VK_NV_raw_access_chains makes vkd3d-proton freeze/crash
+          # Fortnite (Performance mode, which also runs on DX12 now).
+          VKD3D_DISABLE_EXTENSIONS = "VK_NV_raw_access_chains";
         };
       };
     in

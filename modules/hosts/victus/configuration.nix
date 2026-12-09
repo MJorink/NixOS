@@ -52,9 +52,9 @@ in
         epic-games
       ];
 
-      # The LG UltraGear is primary when docked (GNOME picks the built-in
-      # panel). Home is wiped on boot, so the monitors.xml the Settings app
-      # writes would not survive a reboot.
+      # When docked, only the LG UltraGear is on (with VRR) and the built-in
+      # panel is off. Home is wiped on boot, so the monitors.xml the Settings
+      # app writes would not survive a reboot.
       xdg.configFile."monitors.xml" = {
         source = ./monitors.xml;
         force = true;

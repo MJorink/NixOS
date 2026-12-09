@@ -5,24 +5,6 @@
       <x>0</x>
       <y>0</y>
       <scale>1</scale>
-      <monitor>
-        <monitorspec>
-          <connector>eDP-1</connector>
-          <vendor>CMN</vendor>
-          <product>0x1560</product>
-          <serial>0x00000000</serial>
-        </monitorspec>
-        <mode>
-          <width>1920</width>
-          <height>1080</height>
-          <rate>144.003</rate>
-        </mode>
-      </monitor>
-    </logicalmonitor>
-    <logicalmonitor>
-      <x>1920</x>
-      <y>0</y>
-      <scale>1</scale>
       <primary>yes</primary>
       <monitor>
         <monitorspec>
@@ -35,8 +17,17 @@
           <width>2560</width>
           <height>1440</height>
           <rate>164.958</rate>
+          <ratemode>variable</ratemode>
         </mode>
       </monitor>
     </logicalmonitor>
+    <disabled>
+      <monitorspec>
+        <connector>eDP-1</connector>
+        <vendor>CMN</vendor>
+        <product>0x1560</product>
+        <serial>0x00000000</serial>
+      </monitorspec>
+    </disabled>
   </configuration>
 </monitors>

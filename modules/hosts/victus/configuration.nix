@@ -36,6 +36,7 @@ in
       docker
       mmck
       epic-games
+      goverlay
     ];
 
     home-manager.users.${username} = {

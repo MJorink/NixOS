@@ -32,6 +32,9 @@ in
           # NVIDIA's VK_NV_raw_access_chains makes vkd3d-proton freeze/crash
           # Fortnite (Performance mode, which also runs on DX12 now).
           VKD3D_DISABLE_EXTENSIONS = "VK_NV_raw_access_chains";
+          # Proton's native Wayland driver instead of Xwayland: one hop fewer
+          # between the dGPU's frame and mutter compositing it on the iGPU.
+          PROTON_ENABLE_WAYLAND = "1";
         };
       };
     in
@@ -47,6 +50,15 @@ in
       services.udev.extraRules = ''
         KERNEL=="ntsync", MODE="0666"
       '';
+
+      # LAVD, CachyOS's sched_ext scheduler for games: it keeps the game's
+      # latency-critical threads on the P-cores of the hybrid i7-13620H, where EEVDF
+      # lets them land on E-cores mid-frame (Windows has Thread Director for this).
+      # Switch or stop it at runtime with `scxctl` (e.g. `scxctl stop`).
+      services.scx-loader = {
+        enable = true;
+        config.default_sched = "scx_lavd";
+      };
 
       # The launcher installs Epic's EAC service (a plain glibc binary) into
       # /usr/local/bin through pkexec, then starts it with systemctl. NixOS doesn't

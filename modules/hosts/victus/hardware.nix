@@ -2,8 +2,33 @@
 { inputs, ... }:
 {
   flake.modules.nixos.victus-hardware =
-    { lib, ... }:
+    { lib, pkgs, ... }:
+    let
+      # The USB-C port (and so the external monitor) hangs off the iGPU, so every
+      # frame the dGPU renders is copied to it and composited there. Left to itself
+      # the iGPU sleeps between frames and wakes at a low clock, which shows as
+      # stutter at 165 Hz. While an external display is connected, keep its minimum
+      # clock at the maximum; on the built-in panel alone it idles down as usual.
+      igpuClock = pkgs.writeShellScript "igpu-dock-clock" ''
+        card=/sys/class/drm/$1
+        [ -w "$card/gt_min_freq_mhz" ] || exit 0
+        min=$(<"$card/gt_RPn_freq_mhz")
+        for c in "$card/$1"-*; do
+          case $c in *-eDP-*) continue ;; esac
+          if [ "$(<"$c/status")" = connected ]; then
+            min=$(<"$card/gt_RP0_freq_mhz")
+            break
+          fi
+        done
+        echo "$min" >"$card/gt_min_freq_mhz"
+      '';
+    in
     {
+      # On boot and on every hotplug (a "change" event on the card).
+      services.udev.extraRules = ''
+        ACTION=="add|change", SUBSYSTEM=="drm", KERNEL=="card[0-9]", DRIVERS=="i915", RUN+="${igpuClock} %k"
+      '';
+
       imports = with inputs.nixos-hardware.nixosModules; [
         common-cpu-intel
         common-gpu-nvidia # PRIME offload, `nvidia-offload`

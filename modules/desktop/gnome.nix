@@ -26,7 +26,7 @@
         yaru-theme
         gnomeExtensions.dash-to-dock
         gnomeExtensions.appindicator
-        gnomeExtensions.desktop-icons-ng-ding
+        # gnomeExtensions.desktop-icons-ng-ding
         gnomeExtensions.pop-shell
         gnome-shell-extensions
       ];
@@ -243,12 +243,12 @@
         };
 
         # Desktop icons in the bottom-right like Ubuntu, with Home and Trash on the desktop.
-        "org/gnome/shell/extensions/ding" = {
-          start-corner = "bottom-right";
-          show-home = true;
-          show-trash = true;
-          show-volumes = true;
-        };
+        # "org/gnome/shell/extensions/ding" = {
+        #   start-corner = "bottom-right";
+        #   show-home = true;
+        #   show-trash = true;
+        #   show-volumes = true;
+        # };
 
         "org/gnome/shell/extensions/pop-shell" = {
           tile-by-default = true;

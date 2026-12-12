@@ -37,6 +37,7 @@ in
       mmck
       epic-games
       goverlay
+      steam
     ];
 
     home-manager.users.${username} = {

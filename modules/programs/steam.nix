@@ -30,6 +30,16 @@ in
         };
       };
 
+      # The Keychron Link-KM 2.4 GHz receiver (3434:d026) exposes a phantom
+      # joystick, which Steam and Proton pick up as a controller. Untag it and
+      # lock its nodes. This runs at 61, after 60-input-id sets
+      # ID_INPUT_JOYSTICK and before 70-uaccess would grant the seat user an ACL.
+      services.udev.packages = [
+        (pkgs.writeTextDir "lib/udev/rules.d/61-keychron-no-joystick.rules" ''
+          SUBSYSTEM=="input", KERNEL=="js*|event*", ENV{ID_INPUT_JOYSTICK}=="1", ATTRS{idVendor}=="3434", ATTRS{idProduct}=="d026", ENV{ID_INPUT_JOYSTICK}="", MODE:="0000", GROUP:="root"
+        '')
+      ];
+
       preservation.preserveAt."/persistent".users.${username}.directories = [
         ".local/share/Steam"
         ".steam"

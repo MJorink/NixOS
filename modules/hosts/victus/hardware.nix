@@ -2,7 +2,12 @@
 { inputs, ... }:
 {
   flake.modules.nixos.victus-hardware =
-    { lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       # The USB-C port (and so the external monitor) hangs off the iGPU, so every
       # frame the dGPU renders is copied to it and composited there. Left to itself
@@ -21,6 +26,20 @@
           fi
         done
         echo "$min" >"$card/gt_min_freq_mhz"
+      '';
+
+      # Same idea for the dGPU: lock its clock range to max,max. The driver drops
+      # the lock whenever it tears the GPU down, so re-apply it while the GPU is
+      # awake. Only nvidia-smi on an already active GPU: polling runtime_status
+      # does not wake it, so RTD3 still powers it off when nothing uses it.
+      dgpuClock = pkgs.writeShellScript "dgpu-clock-lock" ''
+        smi=${lib.getBin config.hardware.nvidia.package}/bin/nvidia-smi
+        status=/sys/bus/pci/devices/0000:01:00.0/power/runtime_status
+        while sleep 30; do
+          [ "$(<"$status")" = active ] || continue
+          max=$($smi --query-gpu=clocks.max.graphics --format=csv,noheader,nounits) || continue
+          $smi --lock-gpu-clocks="$max,$max" >/dev/null
+        done
       '';
     in
     {
@@ -59,11 +78,31 @@
         # Powers the dGPU down when nothing runs on it (RTD3, Turing and newer).
         powerManagement.enable = true;
         powerManagement.finegrained = true;
+        # nvidia-powerd: shifts CPU power budget to the GPU (60 W -> up to 75 W).
+        dynamicBoost.enable = true;
         prime = {
           intelBusId = "PCI:0@0:2:0";
           nvidiaBusId = "PCI:1@0:0:0";
         };
       };
+
+      systemd.services.dgpu-clock-lock = {
+        description = "Keep the NVIDIA dGPU clocks locked to their maximum";
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig = {
+          ExecStart = dgpuClock;
+          Restart = "always";
+        };
+      };
+
+      # And the CPU: intel_pstate's minimum performance at 100 % keeps every core
+      # asking for its top (turbo) P-state; the hardware still backs off on its
+      # own power and thermal limits. Written directly: cpuFreqGovernor would pull
+      # in cpupower, which doesn't build against the CachyOS kernel source.
+      systemd.tmpfiles.rules = [
+        "w /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor - - - - performance"
+        "w /sys/devices/system/cpu/intel_pstate/min_perf_pct - - - - 100"
+      ];
 
       # GNOME brings power-profiles-daemon; keep TLP out so they don't fight.
       services.tlp.enable = lib.mkForce false;

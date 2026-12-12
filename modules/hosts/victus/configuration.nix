@@ -36,7 +36,7 @@ in
       docker
       mmck
       epic-games
-      goverlay
+      mangohud
       steam
     ];
 

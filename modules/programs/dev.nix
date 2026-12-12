@@ -10,14 +10,12 @@
     {
       programs.git = {
         enable = true;
-        # gitFull ships git-credential-libsecret (plain git doesn't)
         package = pkgs.gitFull;
         settings = {
           user = {
             name = "Jorink";
             email = "maxjorink@gmail.com";
           };
-          # store HTTPS credentials in gnome-keyring (persisted, unlocked at login)
           credential.helper = "libsecret";
         };
       };

@@ -2,11 +2,6 @@
   flake.modules.nixos.clipboard =
     { pkgs, lib, ... }:
     let
-      # GNOME's mutter has no (wlr|ext)-data-control protocol, so the real wl-copy and
-      # wl-paste open a throwaway window to get keyboard focus on every call. That
-      # makes the focused window flicker. These wrappers go through XWayland with
-      # xclip instead, and mutter syncs the X selection with the Wayland clipboard.
-      # Anything they can't handle (e.g. wl-paste --watch) falls back to wl-clipboard.
       wl-copy = pkgs.writeShellApplication {
         name = "wl-copy";
         runtimeInputs = [ pkgs.xclip pkgs.coreutils ];

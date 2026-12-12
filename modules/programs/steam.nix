@@ -11,14 +11,8 @@ in
         remotePlay.openFirewall = false;
         localNetworkGameTransfers.openFirewall = false;
 
-        # The MangoHud Vulkan layer has to be inside Steam's FHS sandbox for
-        # MANGOHUD=1 to find it.
         extraPackages = [ pkgs.mangohud ];
 
-        # Steam has no global launch options, but games inherit its environment:
-        # run every game on the NVIDIA dGPU with the MangoHud overlay. This also
-        # keeps the dGPU awake while Steam is open. Per game, `MANGOHUD=0 %command%`
-        # turns the overlay off; OpenGL games need `mangohud %command%` instead.
         package = pkgs.steam.override {
           extraEnv = {
             __NV_PRIME_RENDER_OFFLOAD = "1";

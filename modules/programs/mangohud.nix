@@ -3,17 +3,15 @@ let
   inherit (config.my) username;
 in
 {
-  flake.modules.nixos.goverlay =
+  flake.modules.nixos.mangohud =
     { pkgs, ... }:
     {
       environment.systemPackages = with pkgs; [
-        goverlay
         mangohud
       ];
 
       preservation.preserveAt."/persistent".users.${username}.directories = [
         ".config/MangoHud"
-        ".config/goverlay"
       ];
     };
 }

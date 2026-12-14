@@ -13,7 +13,6 @@ in
 
         preserveAt."/persistent" = {
           files = [
-            # install.sh creates it, so the id is stable from the first boot on
             {
               file = "/etc/machine-id";
               inInitrd = true;
@@ -27,7 +26,6 @@ in
           ];
 
           directories = [
-            # users/groups uid/gid bookkeeping
             {
               directory = "/var/lib/nixos";
               inInitrd = true;
@@ -36,7 +34,6 @@ in
             "/var/lib/systemd/timers"
             "/var/lib/systemd/backlight"
             "/var/lib/systemd/rfkill"
-            # wifi networks & bluetooth pairings
             {
               directory = "/etc/NetworkManager/system-connections";
               mode = "0700";
@@ -47,7 +44,6 @@ in
               mode = "0700";
             }
             "/var/lib/power-profiles-daemon"
-            # user avatars and last chosen session for GDM
             "/var/lib/AccountsService"
           ];
 
@@ -86,7 +82,7 @@ in
               ".local/state/nvim"
               ".config/supersonic"
               ".config/discord"
-              ".config/Claude" # Claude Desktop login, settings and MCP config
+              ".config/spotify"
             ];
           };
         };

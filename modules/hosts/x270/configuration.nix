@@ -47,6 +47,7 @@ in
         librewolf
         supersonic
         discord
+        spotify
         mmck
       ];
 

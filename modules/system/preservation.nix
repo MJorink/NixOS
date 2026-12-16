@@ -83,6 +83,7 @@ in
               ".config/supersonic"
               ".config/vesktop"
               ".config/spotify"
+              ".cache/spotify" # offline downloads (Storage/) and their index
             ];
           };
         };

@@ -24,6 +24,10 @@ in
         };
       };
 
+      # Applies the Adwaita-for-Steam skin. Its options live in dconf (already
+      # persisted) and the skin is written into Steam's own directory.
+      environment.systemPackages = [ pkgs.adwsteamgtk ];
+
       # The Keychron Link-KM 2.4 GHz receiver (3434:d026) exposes a phantom
       # joystick, which Steam and Proton pick up as a controller. Untag it and
       # lock its nodes. This runs at 61, after 60-input-id sets
@@ -37,6 +41,7 @@ in
       preservation.preserveAt."/persistent".users.${username}.directories = [
         ".local/share/Steam"
         ".steam"
+        ".config/AdwSteamGtk" # custom CSS
       ];
     };
 }

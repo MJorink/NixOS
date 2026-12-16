@@ -1,0 +1,21 @@
+/* Yaru for Spotify: GNOME's font and libadwaita's rounding. The colors are in
+   color.ini. Spotify's icons are SVGs, so a blanket font override is safe. */
+
+:root {
+  --encore-title-font-stack: "Ubuntu Sans", sans-serif;
+  --encore-body-font-stack: "Ubuntu Sans", sans-serif;
+  --encore-variable-font-stack: "Ubuntu Sans", sans-serif;
+}
+
+body,
+body * {
+  font-family: "Ubuntu Sans", sans-serif !important;
+}
+
+/* libadwaita cards and panes are rounded to 12px. */
+.main-card-card,
+.Root__main-view,
+.Root__nav-bar,
+.Root__right-sidebar {
+  border-radius: 12px !important;
+}

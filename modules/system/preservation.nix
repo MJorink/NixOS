@@ -81,7 +81,7 @@ in
               ".local/share/fish"
               ".local/state/nvim"
               ".config/supersonic"
-              ".config/discord"
+              ".config/vesktop"
               ".config/spotify"
             ];
           };

@@ -1,9 +1,36 @@
 {
   flake.modules.nixos.gnome =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
+    let
+      # gsd-power blanks the screen 30 s after it is locked, a hard-coded timeout
+      # that no setting reaches; this copy never sets up that blank.
+      gsdNoLockBlank = pkgs.gnome-settings-daemon.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace plugins/power/gsd-power-manager.c --replace-fail \
+            "manager->idle_blank_id = gnome_idle_monitor_add_idle_watch" \
+            "if (FALSE) manager->idle_blank_id = gnome_idle_monitor_add_idle_watch"
+        '';
+      });
+    in
     {
       services.displayManager.gdm.enable = true;
       services.desktopManager.gnome.enable = true;
+
+      # The screens never go dark: not when locked (the patched gsd-power, run
+      # only for this service so nothing else rebuilds against it), and not on
+      # the login screen (no suspend, no idle blank). The session's own idle
+      # settings are in the home-manager dconf below.
+      systemd.user.services."org.gnome.SettingsDaemon.Power" = {
+        overrideStrategy = "asDropin";
+        serviceConfig.ExecStart = [
+          ""
+          "${gsdNoLockBlank}/libexec/gsd-power"
+        ];
+      };
+      services.displayManager.gdm.autoSuspend = false;
+      programs.dconf.profiles.gdm.databases = lib.mkBefore [
+        { settings."org/gnome/desktop/session".idle-delay = lib.gvariant.mkUint32 0; }
+      ];
 
       hardware.bluetooth.enable = true;
 
@@ -218,6 +245,15 @@
         "org/gnome/desktop/screensaver" = {
           picture-uri = "file://${wallpaper}/ubuntu.png";
           primary-color = "#2c001e";
+        };
+
+        # Never blank, dim or suspend on idle (so it never auto-locks either);
+        # the blank while locked is patched out in the NixOS module above.
+        "org/gnome/desktop/session".idle-delay = lib.hm.gvariant.mkUint32 0;
+        "org/gnome/settings-daemon/plugins/power" = {
+          idle-dim = false;
+          sleep-inactive-ac-type = "nothing";
+          sleep-inactive-battery-type = "nothing";
         };
 
         "org/gnome/desktop/peripherals/touchpad" = {
